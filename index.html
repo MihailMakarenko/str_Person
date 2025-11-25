@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Вход в систему</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .login-container {
+        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        width: 100%;
+        max-width: 400px;
+        padding: 40px;
+        animation: slideUp 0.5s ease;
+      }
+
+      @keyframes slideUp {
+        from {
+          transform: translateY(30px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .logo-section {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      .logo-icon {
+        font-size: 48px;
+        margin-bottom: 15px;
+      }
+
+      h1 {
+        color: #333;
+        font-size: 28px;
+        margin-bottom: 10px;
+      }
+
+      .subtitle {
+        color: #6c757d;
+        font-size: 14px;
+        margin-bottom: 30px;
+      }
+
+      /* Уведомления */
+      .notification {
+        padding: 12px 16px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        display: none;
+        animation: slideDown 0.3s ease;
+        font-size: 14px;
+      }
+
+      @keyframes slideDown {
+        from {
+          transform: translateY(-10px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .notification.show {
+        display: block;
+      }
+
+      .notification.success {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .notification.success::before {
+        content: "✓";
+        font-weight: bold;
+        font-size: 16px;
+      }
+
+      .notification.error {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .notification.error::before {
+        content: "✕";
+        font-weight: bold;
+        font-size: 16px;
+      }
+
+      .notification.info {
+        background-color: #d1ecf1;
+        color: #0c5460;
+        border: 1px solid #bee5eb;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .notification.info::before {
+        content: "ℹ";
+        font-weight: bold;
+        font-size: 16px;
+      }
+
+      /* Форма */
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: #333;
+        font-weight: 600;
+        font-size: 14px;
+      }
+
+      .input-wrapper {
+        position: relative;
+      }
+
+      input {
+        width: 100%;
+        padding: 12px 14px;
+        border: 2px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+      }
+
+      input.error {
+        border-color: #dc3545;
+        background-color: #fff5f5;
+      }
+
+      input.error:focus {
+        box-shadow: 0 0 0 4px rgba(220, 53, 69, 0.1);
+      }
+
+      input.success {
+        border-color: #28a745;
+        background-color: #f5fff5;
+      }
+
+      input.success:focus {
+        box-shadow: 0 0 0 4px rgba(40, 167, 69, 0.1);
+      }
+
+      /* Ошибка поля */
+      .error-message {
+        color: #dc3545;
+        font-size: 12px;
+        margin-top: 6px;
+        display: none;
+        animation: fadeIn 0.3s ease;
+      }
+
+      .error-message.show {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      /* Кнопка показа пароля */
+      .password-toggle {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #6c757d;
+        font-size: 18px;
+        padding: 5px;
+        transition: color 0.3s ease;
+      }
+
+      .password-toggle:hover {
+        color: #333;
+      }
+
+      /* Кнопки */
+      .form-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 30px;
+      }
+
+      button {
+        padding: 12px 16px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .btn-login {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        width: 100%;
+      }
+
+      .btn-login:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-login:active:not(:disabled) {
+        transform: translateY(0);
+      }
+
+      .btn-login:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .btn-forgot-password {
+        background-color: transparent;
+        color: #667eea;
+        border: 1px solid #667eea;
+        padding: 10px 16px;
+        font-size: 13px;
+      }
+
+      .btn-forgot-password:hover {
+        background-color: #667eea;
+        color: white;
+        box-shadow: 0 3px 10px rgba(102, 126, 234, 0.3);
+      }
+
+      /* Дополнительные секции */
+      .divider {
+        text-align: center;
+        margin: 30px 0;
+        color: #6c757d;
+        font-size: 14px;
+      }
+
+      .divider::before {
+        content: "";
+        display: block;
+        height: 1px;
+        background-color: #ddd;
+        margin-bottom: 15px;
+      }
+
+      .divider::after {
+        content: "";
+        display: block;
+        height: 1px;
+        background-color: #ddd;
+        margin-top: 15px;
+      }
+
+      .signup-link {
+        text-align: center;
+        margin-top: 20px;
+        color: #6c757d;
+        font-size: 14px;
+      }
+
+      .signup-link a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s ease;
+      }
+
+      .signup-link a:hover {
+        color: #764ba2;
+        text-decoration: underline;
+      }
+
+      /* Loader */
+      .loader {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top: 2px solid white;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin-right: 8px;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Responsive */
+      @media (max-width: 480px) {
+        .login-container {
+          padding: 30px 20px;
+          border-radius: 8px;
+        }
+
+        h1 {
+          font-size: 24px;
+        }
+
+        button {
+          font-size: 13px;
+        }
+      }
+
+      /* Успешный вход */
+      .success-animation {
+        animation: success 0.6s ease;
+      }
+
+      @keyframes success {
+        0% {
+          transform: scale(1) rotateZ(0deg);
+        }
+        50% {
+          transform: scale(1.05) rotateZ(5deg);
+        }
+        100% {
+          transform: scale(1) rotateZ(0deg);
+        }
+      }
+
+      /* Состояние загрузки */
+      .loading {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .loading::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.3),
+          transparent
+        );
+        animation: shimmer 1.5s infinite;
+      }
+
+      @keyframes shimmer {
+        100% {
+          left: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="login-container">
+      <!-- Логотип и заголовок -->
+      <div class="logo-section">
+        <div class="logo-icon">🔐</div>
+        <h1>Вход в систему</h1>
+        <p class="subtitle">Введите свои учетные данные для входа</p>
+      </div>
+
+      <!-- Уведомления -->
+      <div id="notification" class="notification"></div>
+
+      <!-- Форма входа -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <!-- Email -->
+        <div class="form-group">
+          <label for="email">Электронная почта</label>
+          <div class="input-wrapper">
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="example@mail.com"
+              autocomplete="email"
+            />
+          </div>
+          <div class="error-message" id="emailError"></div>
+        </div>
+
+        <!-- Пароль -->
+        <div class="form-group">
+          <label for="password">Пароль</label>
+          <div class="input-wrapper">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Введите пароль"
+              autocomplete="current-password"
+            />
+            <button
+              type="button"
+              class="password-toggle"
+              id="passwordToggle"
+              onclick="togglePasswordVisibility()"
+              title="Показать/скрыть пароль"
+            >
+              👁️
+            </button>
+          </div>
+          <div class="error-message" id="passwordError"></div>
+        </div>
+
+        <!-- Кнопки действий -->
+        <div class="form-actions">
+          <button type="submit" class="btn-login" id="loginBtn">Войти</button>
+          <button
+            type="button"
+            class="btn-forgot-password"
+            onclick="handleForgotPassword()"
+            id="forgotBtn"
+          >
+            Забыли пароль?
+          </button>
+        </div>
+      </form>
+
+      <!-- Регистрация -->
+    </div>
+
+    <script>
+      // Тестовые пользователи (в реальной системе проверка будет на сервере)
+      const mockUsers = [
+        {
+          id: 1,
+          email: "admin@example.com",
+          password: "admin123", // В реальной системе хранить хэш!
+          firstName: "Иван",
+          lastName: "Иванов",
+          role: "Администратор",
+        },
+        {
+          id: 2,
+          email: "manager@example.com",
+          password: "manager123",
+          firstName: "Петр",
+          lastName: "Петров",
+          role: "Менеджер",
+        },
+        {
+          id: 3,
+          email: "user@example.com",
+          password: "user123",
+          firstName: "Мария",
+          lastName: "Сидорова",
+          role: "Пользователь",
+        },
+        {
+          id: 4,
+          email: "guest@example.com",
+          password: "guest123",
+          firstName: "Сергей",
+          lastName: "Волков",
+          role: "Гость",
+        },
+      ];
+
+      // Инициализация
+      document.addEventListener("DOMContentLoaded", function () {
+        setupEventListeners();
+        // Демонстрационные данные для тестирования
+        console.log("Для тестирования используйте:");
+        console.log("Email: admin@example.com, Пароль: admin123");
+        console.log("Email: user@example.com, Пароль: user123");
+      });
+
+      // Установка слушателей событий
+      function setupEventListeners() {
+        const emailInput = document.getElementById("email");
+        const passwordInput = document.getElementById("password");
+
+        // Очистка ошибок при фокусе
+        emailInput.addEventListener("focus", function () {
+          clearFieldError("email");
+        });
+
+        passwordInput.addEventListener("focus", function () {
+          clearFieldError("password");
+        });
+
+        // Проверка при потере фокуса
+        emailInput.addEventListener("blur", function () {
+          validateEmail();
+        });
+
+        passwordInput.addEventListener("blur", function () {
+          validatePassword();
+        });
+
+        // Enter в поле пароля - отправка формы
+        passwordInput.addEventListener("keypress", function (e) {
+          if (e.key === "Enter") {
+            handleLogin(e);
+          }
+        });
+      }
+
+      // Валидация email
+      function validateEmail() {
+        const email = document.getElementById("email").value.trim();
+        const emailInput = document.getElementById("email");
+        const errorElement = document.getElementById("emailError");
+
+        if (email === "") {
+          showFieldError(
+            "email",
+            "Поле электронной почты не может быть пустым"
+          );
+          return false;
+        }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+          showFieldError("email", "Введите корректный адрес электронной почты");
+          return false;
+        }
+
+        clearFieldError("email");
+        return true;
+      }
+
+      // Валидация пароля
+      function validatePassword() {
+        const password = document.getElementById("password").value;
+
+        if (password === "") {
+          showFieldError("password", "Поле пароля не может быть пустым");
+          return false;
+        }
+
+        if (password.length < 6) {
+          showFieldError(
+            "password",
+            "Пароль должен содержать минимум 6 символов"
+          );
+          return false;
+        }
+
+        clearFieldError("password");
+        return true;
+      }
+
+      // Показать ошибку поля
+      function showFieldError(fieldName, message) {
+        const input = document.getElementById(fieldName);
+        const errorElement = document.getElementById(fieldName + "Error");
+
+        input.classList.remove("success");
+        input.classList.add("error");
+        errorElement.textContent = message;
+        errorElement.classList.add("show");
+      }
+
+      // Очистить ошибку поля
+      function clearFieldError(fieldName) {
+        const input = document.getElementById(fieldName);
+        const errorElement = document.getElementById(fieldName + "Error");
+
+        input.classList.remove("error");
+        errorElement.classList.remove("show");
+        errorElement.textContent = "";
+      }
+
+      // Показать уведомление
+      function showNotification(message, type = "info") {
+        const notification = document.getElementById("notification");
+        notification.textContent = message;
+        notification.className = `notification show ${type}`;
+
+        if (type !== "error") {
+          setTimeout(() => {
+            notification.classList.remove("show");
+          }, 4000);
+        }
+      }
+
+      // Обработка входа
+      async function handleLogin(event) {
+        event.preventDefault();
+
+        // Очистка ошибок
+        clearFieldError("email");
+        clearFieldError("password");
+
+        // Валидация полей
+        const emailValid = validateEmail();
+        const passwordValid = validatePassword();
+
+        if (!emailValid || !passwordValid) {
+          return;
+        }
+
+        // Получение данных формы
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+
+        // Отключение кнопки
+        const loginBtn = document.getElementById("loginBtn");
+        const originalText = loginBtn.innerHTML;
+        loginBtn.disabled = true;
+        loginBtn.innerHTML = '<span class="loader"></span>Входим...';
+
+        try {
+          // Имитация сетевой задержки
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+
+          // Поиск пользователя
+          const user = mockUsers.find(
+            (u) =>
+              u.email.toLowerCase() === email.toLowerCase() &&
+              u.password === password
+          );
+
+          if (user) {
+            // Успешный вход
+            showNotification(`Добро пожаловать, ${user.firstName}!`, "success");
+
+            // Сохранение данных сессии
+            sessionStorage.setItem("userId", user.id);
+            sessionStorage.setItem(
+              "userName",
+              `${user.firstName} ${user.lastName}`
+            );
+            sessionStorage.setItem("userRole", user.role);
+            sessionStorage.setItem("userEmail", user.email);
+
+            // Анимация успеха
+            document
+              .querySelector(".login-container")
+              .classList.add("success-animation");
+
+            // Перенаправление на страницу в зависимости от роли
+            setTimeout(() => {
+              redirectByRole(user.role);
+            }, 1500);
+          } else {
+            // Ошибка входа
+            showNotification("Почта или пароль не верны.", "error");
+
+            // Очистка поля пароля
+            const passwordInput = document.getElementById("password");
+            passwordInput.value = "";
+            passwordInput.focus();
+
+            // Визуальная ошибка
+            showFieldError("password", "Неверный пароль");
+          }
+        } catch (error) {
+          showNotification("Ошибка при входе. Попробуйте позже.", "error");
+        } finally {
+          // Восстановление кнопки
+          loginBtn.disabled = false;
+          loginBtn.innerHTML = originalText;
+        }
+      }
+
+      // Обработка забытого пароля
+      async function handleForgotPassword() {
+        const email = document.getElementById("email").value.trim();
+
+        // Валидация email
+        if (email === "") {
+          showNotification("Введите адрес электронной почты", "error");
+          document.getElementById("email").focus();
+          return;
+        }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+          showNotification(
+            "Введите корректный адрес электронной почты",
+            "error"
+          );
+          document.getElementById("email").focus();
+          return;
+        }
+
+        // Отключение кнопки
+        const forgotBtn = document.getElementById("forgotBtn");
+        const originalText = forgotBtn.innerHTML;
+        forgotBtn.disabled = true;
+        forgotBtn.innerHTML = '<span class="loader"></span>Отправляем...';
+
+        try {
+          // Имитация сетевой задержки
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+
+          // Поиск пользователя
+          const user = mockUsers.find(
+            (u) => u.email.toLowerCase() === email.toLowerCase()
+          );
+
+          if (user) {
+            // Успешная отправка
+            showNotification(
+              `Временный пароль отправлен на адрес ${email}. Проверьте почту.`,
+              "success"
+            );
+            console.log(`Временный пароль для ${email}: tempPass123`);
+          } else {
+            // Пользователь не найден
+            showNotification(
+              "Пользователя с такой почтой не существует.",
+              "error"
+            );
+          }
+        } catch (error) {
+          showNotification(
+            "Ошибка при отправке пароля. Попробуйте позже.",
+            "error"
+          );
+        } finally {
+          // Восстановление кнопки
+          forgotBtn.disabled = false;
+          forgotBtn.innerHTML = originalText;
+        }
+      }
+
+      // Переключение видимости пароля
+      function togglePasswordVisibility() {
+        const passwordInput = document.getElementById("password");
+        const passwordToggle = document.getElementById("passwordToggle");
+
+        if (passwordInput.type === "password") {
+          passwordInput.type = "text";
+          passwordToggle.textContent = "🙈";
+          passwordToggle.title = "Скрыть пароль";
+        } else {
+          passwordInput.type = "password";
+          passwordToggle.textContent = "👁️";
+          passwordToggle.title = "Показать пароль";
+        }
+      }
+
+      // Перенаправление по роли
+      function redirectByRole(role) {
+        const redirects = {
+          Администратор: "/admin/dashboard",
+          Менеджер: "/manager/dashboard",
+          Пользователь: "/user/dashboard",
+          Гость: "/guest/dashboard",
+        };
+
+        const url = redirects[role] || "/dashboard";
+        console.log(`Перенаправление на: ${url}`);
+        // window.location.href = url;
+
+        // Для демонстрации показываем alert
+        setTimeout(() => {
+          alert(
+            `Вы успешно вошли!\n\nВы будете перенаправлены на: ${url}\n\nРоль: ${role}`
+          );
+        }, 500);
+      }
+
+      // Обработка регистрации
+      function handleSignup(event) {
+        event.preventDefault();
+        showNotification("Функция регистрации находится в разработке", "info");
+        // window.location.href = '/signup';
+      }
+    </script>
+  </body>
+</html>
